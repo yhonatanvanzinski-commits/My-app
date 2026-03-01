@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>היומן שלי 📋</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --card2: #16213e;
+    --accent1: #e94560;
+    --accent2: #0f3460;
+    --accent3: #533483;
+    --accent4: #f5a623;
+    --accent5: #27ae60;
+    --accent6: #3498db;
+    --text: #eaeaea;
+    --muted: #888;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #e94560, #533483, #0f3460);
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 900; }
+  .header-date { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
+  .alarm-btn {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+  }
+  .alarm-btn:hover { background: rgba(255,255,255,0.25); }
+  /* Nav Tabs */
+  .tabs {
+    display: flex;
+    background: var(--card2);
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 14px 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent1); }
+  .tab:hover { color: var(--text); }
+  /* Sections */
+  .section { display: none; padding: 20px 16px; }
+  .section.active { display: block; }
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* Tasks */
+  .task-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .task-input {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .task-input:focus { border-color: var(--accent1); }
+  .priority-sel {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 10px;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+  }
+  .add-btn {
+    background: var(--accent1);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: #fff;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: opacity 0.2s;
+  }
+  .add-btn:hover { opacity: 0.85; }
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    border-right: 3px solid var(--accent5);
+    transition: all 0.2s;
+  }
+  .task-item.priority-high { border-right-color: var(--accent1); }
+  .task-item.priority-med { border-right-color: var(--accent4); }
+  .task-item.priority-low { border-right-color: var(--accent5); }
+  .task-item.done { opacity: 0.5; }
+  .task-item.done .task-text { text-decoration: line-through; }
+  .task-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .task-item.done .task-check {
+    background: var(--accent5);
+    border-color: var(--accent5);
+  }
+  .task-text { flex: 1; font-size: 0.9rem; }
+  .task-badge {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+  .badge-high { background: rgba(233,69,96,0.2); color: var(--accent1); }
+  .badge-med { background: rgba(245,166,35,0.2); color: var(--accent4); }
+  .badge-low { background: rgba(39,174,96,0.2); color: var(--accent5); }
+  .task-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.2s;
+  }
+  .task-del:hover { color: var(--accent1); }
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    height: 8px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent5), var(--accent6));
+    border-radius: 10px;
+    transition: width 0.4s;
+  }
+  .progress-text { font-size: 0.8rem; color: var(--muted); }
+  /* Notes / Diary */
+  .note-textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.9rem;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .note-textarea:focus { border-color: var(--accent3); }
+  .save-btn {
+    background: var(--accent3);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    color: #fff;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    transition: opacity 0.2s;
+  }
+  .save-btn:hover { opacity: 0.85; }
+  /* Tables */
+  .table-name-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .table-toggle {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .table-tab-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .table-tab-btn.active {
+    background: var(--accent2);
+    border-color: var(--accent6);
+    color: #fff;
+  }
+  .grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .grid-table th {
+    background: rgba(255,255,255,0.06);
+    padding: 8px 10px;
+    text-align: right;
+    font-weight: 600;
+    border: 1px solid var(--border);
+  }
+  .grid-table th input {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    width: 100%;
+    outline: none;
+  }
+  .grid-table td {
+    border: 1px solid var(--border);
+    padding: 0;
+  }
+  .grid-table td input {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.85rem;
+    width: 100%;
+    padding: 8px 10px;
+    outline: none;
+    transition: background 0.15s;
+  }
+  .grid-table td input:focus { background: rgba(83,52,131,0.3); }
+  .table-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .tbl-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: opacity 0.2s;
+  }
+  .tbl-btn:hover { opacity: 0.8; }
+  /* Habits */
+  .habit-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .habit-row:last-child { border-bottom: none; }
+  .habit-name { flex: 1; font-size: 0.9rem; }
+  .habit-days {
+    display: flex;
+    gap: 5px;
+  }
+  .day-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.65rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-family: 'Heebo', sans-serif;
+  }
+  .day-dot.done {
+    background: var(--accent5);
+    border-color: var(--accent5);
+    color: #fff;
+  }
+  /* Goals */
+  .goal-item {
+    padding: 12px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .goal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .goal-title { font-size: 0.9rem; font-weight: 600; }
+  .goal-pct { font-size: 0.8rem; color: var(--accent4); font-weight: 700; }
+  .goal-progress {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .goal-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent4), var(--accent1));
+    border-radius: 10px;
+    transition: width 0.4s;
+  }
+  /* Stats Summary */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-num { font-size: 2rem; font-weight: 900; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  /* Alarm Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px;
+    width: 90%;
+    max-width: 360px;
+    border: 1px solid var(--border);
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal h3 { font-size: 1.1rem; margin-bottom: 16px; }
+  .modal-row { margin-bottom: 14px; }
+  .modal-row label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .modal-input {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-btns button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-family: 'Heebo', sans-serif; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+  .btn-cancel { background: rgba(255,255,255,0.08); color: var(--text); }
+  .btn-set { background: var(--accent1); color: #fff; }
+  /* Alarm list */
+  .alarm-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .alarm-time { font-size: 1.1rem; font-weight: 700; color: var(--accent4); }
+  .alarm-label { flex: 1; font-size: 0.85rem; color: var(--muted); }
+  .alarm-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.9rem; }
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--accent5);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 9999;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  /* Bottom nav */
+  .bottom-nav {
+    display: none; /* not needed, using tabs */
+  }
+  /* Quick Add floating btn */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    border: none;
+    color: #fff;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(233,69,96,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+    z-index: 50;
+  }
+  .fab:hover { transform: scale(1.1); }
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  /* Section header with color accent */
+  .section-header {
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot-accent {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  /* Filter chips */
+  .filter-chips {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.78rem;
+    transition: all 0.2s;
+  }
+  .chip.active { background: var(--accent1); border-color: var(--accent1); color: #fff; }
+  /* Color pickers for tables */
+  .color-dots { display: flex; gap: 6px; }
+  .cdot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s;
+  }
+  .cdot.sel { border-color: #fff; transform: scale(1.2); }
+  /* Responsive */
+  @media (min-width: 600px) {
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    .section { padding: 24px 24px; max-width: 700px; margin: 0 auto; }
+  }
+  .habit-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>📋 היומן שלי</h1>
+      <div class="header-date" id="currentDate"></div>
+    </div>
+    <button class="alarm-btn" onclick="openAlarmModal()">⏰ שעון מעורר</button>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('home')">🏠 בית</div>
+  <div class="tab" onclick="switchTab('tasks')">✅ משימות</div>
+  <div class="tab" onclick="switchTab('notes')">📓 יומן</div>
+  <div class="tab" onclick="switchTab('tables')">📊 טבלאות</div>
+  <div class="tab" onclick="switchTab('habits')">🔥 הרגלים</div>
+  <div class="tab" onclick="switchTab('goals')">🎯 יעדים</div>
+  <div class="tab" onclick="switchTab('alarms')">⏰ התראות</div>
+</div>
+
+<!-- HOME -->
+<div class="section active" id="sec-home">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total" style="color:var(--accent6)">0</div>
+      <div class="stat-label">משימות היום</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-done" style="color:var(--accent5)">0</div>
+      <div class="stat-label">הושלמו</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-urgent" style="color:var(--accent1)">0</div>
+      <div class="stat-label">דחופות</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-habits" style="color:var(--accent4)">0%</div>
+      <div class="stat-label">הרגלים השבוע</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>✅</span> משימות דחופות להיום</div>
+    <div id="home-urgent-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>📓</span> פתק מהיר</div>
+    <textarea class="note-textarea" id="quickNote" placeholder="כתוב כאן הערה מהירה..." rows="4"></textarea>
+    <button class="save-btn" onclick="saveQuickNote()">💾 שמור</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>🔥</span> הרגלים להיום</div>
+    <div id="home-habits"></div>
+  </div>
+</div>
+
+<!-- TASKS -->
+<div class="section" id="sec-tasks">
+  <div class="section-header">
+    <div class="dot-accent" style="background:var(--accent5)"></div>
+    ניהול משימות
+  </div>
+
+  <div class="card">
+    <div class="task-input-row">
+      <input class="task-input" id="taskInput" placeholder="הוסף משימה חדשה..." onkeydown="if(event.key==='Enter') addTask()">
+      <select class="priority-sel" id="taskPriority">
+        <option value="high">🔴 דחוף</option>
+        <option value="med" selected>🟡 רגיל</option>
+        <option value="low">🟢 נמוך</option>
+      </select>
+      <button class="add-btn" onclick="addTask()">+</button>
+    </div>
+    <!-- filter -->
+    <div class="filter-chips">
+      <button class="chip active" onclick="filterTasks('all', this)">הכל</button>
+      <button class="chip" onclick="filterTasks('high', this)">🔴 דחוף</button>
+      <button class="chip" onclick="filterTasks('med', this)">🟡 רגיל</button>
+      <button class="chip" onclick="filterTasks('low', this)">🟢 נמוך</button>
+      <button class="chip" onclick="filterTasks('done', this)">✅ הושלם</button>
+    </div>
+    <!-- progress -->
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="taskProgress" style="width:0%"></div></div>
+    <div class="progress-text" id="taskProgressText">0 מתוך 0 משימות הושלמו</div>
+  </div>
+
+  <div id="taskList"></div>
+</div>
+
+<!-- NOTES / DIARY -->
+<div class="section" id="sec-notes">
+  <div class="section-header">
+    <div class="dot-accent" style="background:var(--accent3)"></div>
+    יומן אישי
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>📅</span> כתיבה חופשית</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;" id="noteDate"></div>
+    <textarea class="note-textarea" id="diaryText" placeholder="מה עבר עליך היום? מחשבות, רגשות, תכניות..." rows="6"></textarea>
+    <button class="save-btn" onclick="saveDiary()">💾 שמור יומן</button>
+  </div>
+
+  <div id="savedNotesList"></div>
+</div>
+
+<!-- TABLES -->
+<div class="section" id="sec-tables">
+  <div class="section-header">
+    <div class="dot-accent" style="background:var(--accent6)"></div>
+    טבלאות מעקב
+  </div>
+
+  <div class="card">
+    <div class="table-toggle" id="tableToggle"></div>
+    <div class="table-name-row">
+      <input class="task-input" id="newTableName" placeholder="שם טבלה חדשה...">
+      <button class="add-btn" onclick="addTable()">+ טבלה</button>
+    </div>
+    <div id="tableArea"></div>
+  </div>
+</div>
+
+<!-- HABITS -->
+<div class="section" id="sec-habits">
+  <div class="section-header">
+    <div class="dot-accent" style="background:var(--accent4)"></div>
+    מעקב הרגלים שבועי
+  </div>
+
+  <div class="card">
+    <div class="task-input-row">
+      <input class="task-input" id="habitInput" placeholder="הרגל חדש... (למשל: שתייה, ספורט)" onkeydown="if(event.key==='Enter') addHabit()">
+      <button class="add-btn" onclick="addHabit()">+</button>
+    </div>
+  </div>
+
+  <div class="card" id="habitList"></div>
+</div>
+
+<!-- GOALS -->
+<div class="section" id="sec-goals">
+  <div class="section-header">
+    <div class="dot-accent" style="background:var(--accent1)"></div>
+    יעדים אישיים
+  </div>
+
+  <div class="card">
+    <div class="task-input-row" style="flex-wrap:wrap">
+      <input class="task-input" id="goalInput" placeholder="שם היעד...">
+      <input class="task-input" id="goalTarget" placeholder="יעד (מספר)" type="number" style="max-width:100px">
+      <input class="task-input" id="goalCurrent" placeholder="נוכחי" type="number" style="max-width:90px">
+      <button class="add-btn" onclick="addGoal()">+ יעד</button>
+    </div>
+  </div>
+
+  <div id="goalList"></div>
+</div>
+
+<!-- ALARMS -->
+<div class="section" id="sec-alarms">
+  <div class="section-header">
+    <div class="dot-accent" style="background:var(--accent4)"></div>
+    התראות יומיות
+  </div>
+  <div class="card">
+    <div style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;line-height:1.6">
+      💡 הוסף שעון מעורר לסוף היום שיזכיר לך לפתוח את האפליקציה ולבדוק את המשימות שלך.
+      <br><br>
+      ⚠️ <strong>חשוב:</strong> כדי שהתראות יעבדו, לחץ על "אפשר התראות" כשהדפדפן ישאל אותך.
+    </div>
+    <button class="save-btn" onclick="requestNotificationPermission()" style="margin-bottom:14px">🔔 הפעל התראות</button>
+    <div id="alarmList"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📱 שמור קיצור דרך לבית</div>
+    <div style="font-size:0.85rem;line-height:1.8;color:var(--muted)">
+      <strong style="color:var(--text)">כרום / אנדרואיד:</strong><br>
+      ⋮ תפריט → "הוסף למסך הבית"<br><br>
+      <strong style="color:var(--text)">ספארי / אייפון:</strong><br>
+      ☐ שתף → "הוסף למסך הבית"<br><br>
+      <strong style="color:var(--text)">מחשב - כרום:</strong><br>
+      ⋮ → "התקן אפליקציה"
+    </div>
+  </div>
+</div>
+
+<!-- Alarm Modal -->
+<div class="modal-overlay" id="alarmModal">
+  <div class="modal">
+    <h3>⏰ הגדר שעון מעורר</h3>
+    <div class="modal-row">
+      <label>שעה</label>
+      <input type="time" class="modal-input" id="alarmTime" value="21:00">
+    </div>
+    <div class="modal-row">
+      <label>תווית (מה להזכיר?)</label>
+      <input type="text" class="modal-input" id="alarmLabel" placeholder="זמן לבדוק את המשימות! 📋">
+    </div>
+    <div class="modal-row">
+      <label>ימים</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <label style="font-size:0.8rem;color:var(--text)"><input type="checkbox" checked value="0"> א'</label>
+        <label style="font-size:0.8rem;color:var(--text)"><input type="checkbox" checked value="1"> ב'</label>
+        <label style="font-size:0.8rem;color:var(--text)"><input type="checkbox" checked value="2"> ג'</label>
+        <label style="font-size:0.8rem;color:var(--text)"><input type="checkbox" checked value="3"> ד'</label>
+        <label style="font-size:0.8rem;color:var(--text)"><input type="checkbox" checked value="4"> ה'</label>
+        <label style="font-size:0.8rem;color:var(--text)"><input type="checkbox" value="5"> ו'</label>
+        <label style="font-size:0.8rem;color:var(--text)"><input type="checkbox" value="6"> ש'</label>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeAlarmModal()">ביטול</button>
+      <button class="btn-set" onclick="setAlarm()">✅ הגדר</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+let state = JSON.parse(localStorage.getItem('daily_app_v3') || '{}');
+if (!state.tasks) state.tasks = [];
+if (!state.notes) state.notes = {};
+if (!state.diary) state.diary = {};
+if (!state.habits) state.habits = [];
+if (!state.goals) state.goals = [];
+if (!state.alarms) state.alarms = [];
+if (!state.tables) state.tables = [];
+if (!state.quickNote) state.quickNote = '';
+
+function save() {
+  localStorage.setItem('daily_app_v3', JSON.stringify(state));
+}
+
+// ===== INIT =====
+window.onload = () => {
+  updateDate();
+  loadQuickNote();
+  renderTasks();
+  renderNotes();
+  initTables();
+  renderHabits();
+  renderGoals();
+  renderAlarms();
+  updateStats();
+  updateHomeHabits();
+  scheduleAlarmChecks();
+  setInterval(scheduleAlarmChecks, 30000);
+};
+
+function updateDate() {
+  const now = new Date();
+  const days = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  document.getElementById('currentDate').textContent = `יום ${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('noteDate').textContent = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+}
+
+// ===== TABS =====
+let currentTab = 'home';
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-'+tab).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => {
+    if (t.getAttribute('onclick').includes("'"+tab+"'")) t.classList.add('active');
+  });
+  currentTab = tab;
+  if (tab==='home') { updateStats(); updateHomeHabits(); }
+}
+
+// ===== TASKS =====
+let taskFilter = 'all';
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const priority = document.getElementById('taskPriority').value;
+  const text = input.value.trim();
+  if (!text) return;
+  state.tasks.push({ id: Date.now(), text, priority, done: false, date: new Date().toDateString() });
+  save();
+  input.value = '';
+  renderTasks();
+  updateStats();
+  showToast('משימה נוספה! ✅');
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  let tasks = state.tasks;
+  if (taskFilter === 'done') tasks = tasks.filter(t => t.done);
+  else if (taskFilter === 'high') tasks = tasks.filter(t => !t.done && t.priority === 'high');
+  else if (taskFilter === 'med') tasks = tasks.filter(t => !t.done && t.priority === 'med');
+  else if (taskFilter === 'low') tasks = tasks.filter(t => !t.done && t.priority === 'low');
+  else tasks = tasks.filter(t => !t.done);
+
+  if (!tasks.length) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">${taskFilter==='done'?'🎉':'📝'}</div>${taskFilter==='done'?'אין משימות שהושלמו עדיין':'אין משימות! הוסף אחת למעלה.'}</div>`;
+    updateProgress();
+    return;
+  }
+  tasks.forEach(task => {
+    const div = document.createElement('div');
+    div.className = `task-item priority-${task.priority}${task.done?' done':''}`;
+    const badges = { high: '<span class="task-badge badge-high">דחוף</span>', med: '<span class="task-badge badge-med">רגיל</span>', low: '<span class="task-badge badge-low">נמוך</span>' };
+    div.innerHTML = `
+      <div class="task-check" onclick="toggleTask(${task.id})">${task.done?'✓':''}</div>
+      <span class="task-text">${task.text}</span>
+      ${badges[task.priority]}
+      <button class="task-del" onclick="deleteTask(${task.id})">🗑</button>
+    `;
+    list.appendChild(div);
+  });
+  updateProgress();
+  updateHomeUrgent();
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; save(); renderTasks(); updateStats(); }
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  save(); renderTasks(); updateStats();
+}
+
+function filterTasks(f, el) {
+  taskFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderTasks();
+}
+
+function updateProgress() {
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t => t.done).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('taskProgress').style.width = pct + '%';
+  document.getElementById('taskProgressText').textContent = `${done} מתוך ${total} משימות הושלמו (${pct}%)`;
+}
+
+function updateHomeUrgent() {
+  const list = document.getElementById('home-urgent-list');
+  if (!list) return;
+  const urgent = state.tasks.filter(t => t.priority==='high' && !t.done).slice(0,3);
+  if (!urgent.length) { list.innerHTML = '<div class="empty"><div class="empty-icon">🎉</div>אין משימות דחופות!</div>'; return; }
+  list.innerHTML = urgent.map(t => `
+    <div class="task-item priority-high">
+      <div class="task-check" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+      <span class="task-text">${t.text}</span>
+      <span class="task-badge badge-high">דחוף</span>
+    </div>
+  `).join('');
+}
+
+// ===== STATS =====
+function updateStats() {
+  const today = new Date().toDateString();
+  const todayTasks = state.tasks;
+  const done = todayTasks.filter(t => t.done).length;
+  const urgent = todayTasks.filter(t => t.priority==='high' && !t.done).length;
+  document.getElementById('stat-total').textContent = todayTasks.length;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-urgent').textContent = urgent;
+  // habits this week
+  const today2 = new Date();
+  const dayI = today2.getDay();
+  let checked = 0, total = 0;
+  state.habits.forEach(h => {
+    for (let i=0;i<=dayI;i++) { total++; if (h.days && h.days[i]) checked++; }
+  });
+  document.getElementById('stat-habits').textContent = total ? Math.round(checked/total*100)+'%' : '0%';
+  updateHomeUrgent();
+}
+
+// ===== NOTES / DIARY =====
+function saveDiary() {
+  const text = document.getElementById('diaryText').value.trim();
+  if (!text) return;
+  const dateKey = new Date().toLocaleDateString('he-IL');
+  if (!state.diary[dateKey]) state.diary[dateKey] = [];
+  state.diary[dateKey].push({ text, time: new Date().toLocaleTimeString('he-IL', {hour:'2-digit',minute:'2-digit'}) });
+  save();
+  document.getElementById('diaryText').value = '';
+  renderNotes();
+  showToast('נשמר ביומן! 📓');
+}
+
+function renderNotes() {
+  const list = document.getElementById('savedNotesList');
+  const keys = Object.keys(state.diary).reverse().slice(0,7);
+  if (!keys.length) { list.innerHTML = ''; return; }
+  list.innerHTML = keys.map(k => `
+    <div class="card">
+      <div class="card-title"><span>📅</span> ${k}</div>
+      ${state.diary[k].map(n => `
+        <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px">${n.time}</div>
+          <div style="font-size:0.9rem;line-height:1.6;white-space:pre-wrap">${n.text}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function saveQuickNote() {
+  state.quickNote = document.getElementById('quickNote').value;
+  save();
+  showToast('פתק נשמר! 💾');
+}
+
+function loadQuickNote() {
+  document.getElementById('quickNote').value = state.quickNote || '';
+}
+
+// ===== TABLES =====
+let currentTableIdx = 0;
+function initTables() {
+  if (!state.tables.length) {
+    state.tables.push(createDefaultTable('מעקב כללי'));
+    state.tables.push(createDefaultTable('כספים'));
+    save();
+  }
+  renderTableTabs();
+  renderTable(currentTableIdx);
+}
+
+function createDefaultTable(name) {
+  return {
+    name,
+    cols: ['נושא','פרטים','סטטוס','הערות'],
+    rows: [['','','',''],['','','',''],['','','','']]
+  };
+}
+
+function addTable() {
+  const name = document.getElementById('newTableName').value.trim() || 'טבלה חדשה';
+  state.tables.push(createDefaultTable(name));
+  document.getElementById('newTableName').value = '';
+  currentTableIdx = state.tables.length - 1;
+  save();
+  renderTableTabs();
+  renderTable(currentTableIdx);
+}
+
+function renderTableTabs() {
+  const toggle = document.getElementById('tableToggle');
+  toggle.innerHTML = state.tables.map((t,i) => `
+    <button class="table-tab-btn${i===currentTableIdx?' active':''}" onclick="switchTableTab(${i})">${t.name}</button>
+  `).join('');
+}
+
+function switchTableTab(i) {
+  currentTableIdx = i;
+  renderTableTabs();
+  renderTable(i);
+}
+
+function renderTable(i) {
+  const area = document.getElementById('tableArea');
+  const tbl = state.tables[i];
+  if (!tbl) return;
+  let html = `<div style="overflow-x:auto"><table class="grid-table"><thead><tr>`;
+  tbl.cols.forEach((c,ci) => {
+    html += `<th><input value="${c}" onchange="updateCol(${i},${ci},this.value)"></th>`;
+  });
+  html += `</tr></thead><tbody>`;
+  tbl.rows.forEach((row,ri) => {
+    html += '<tr>';
+    row.forEach((cell,ci) => {
+      html += `<td><input value="${cell}" onchange="updateCell(${i},${ri},${ci},this.value)"></td>`;
+    });
+    html += `<td><button class="task-del" onclick="deleteRow(${i},${ri})">🗑</button></td>`;
+    html += '</tr>';
+  });
+  html += `</tbody></table></div>`;
+  html += `<div class="table-actions">
+    <button class="tbl-btn" style="background:var(--accent6);color:#fff" onclick="addRow(${i})">+ שורה</button>
+    <button class="tbl-btn" style="background:var(--accent3);color:#fff" onclick="addCol(${i})">+ עמודה</button>
+    <button class="tbl-btn" style="background:var(--accent1);color:#fff" onclick="deleteTable(${i})">🗑 מחק טבלה</button>
+  </div>`;
+  area.innerHTML = html;
+}
+
+function updateCol(ti,ci,val) { state.tables[ti].cols[ci]=val; save(); }
+function updateCell(ti,ri,ci,val) { state.tables[ti].rows[ri][ci]=val; save(); }
+function addRow(ti) { state.tables[ti].rows.push(Array(state.tables[ti].cols.length).fill('')); save(); renderTable(ti); }
+function addCol(ti) { state.tables[ti].cols.push('עמודה חדשה'); state.tables[ti].rows.forEach(r=>r.push('')); save(); renderTable(ti); }
+function deleteRow(ti,ri) { state.tables[ti].rows.splice(ri,1); save(); renderTable(ti); }
+function deleteTable(ti) {
+  if (!confirm('למחוק את הטבלה?')) return;
+  state.tables.splice(ti,1);
+  currentTableIdx = Math.max(0, ti-1);
+  if (!state.tables.length) state.tables.push(createDefaultTable('טבלה ראשית'));
+  save();
+  renderTableTabs();
+  renderTable(currentTableIdx);
+}
+
+// ===== HABITS =====
+const DAY_NAMES = ['א','ב','ג','ד','ה','ו','ש'];
+function addHabit() {
+  const input = document.getElementById('habitInput');
+  const text = input.value.trim();
+  if (!text) return;
+  state.habits.push({ id: Date.now(), name: text, days: {} });
+  save();
+  input.value = '';
+  renderHabits();
+  updateHomeHabits();
+  showToast('הרגל נוסף! 🔥');
+}
+
+function renderHabits() {
+  const list = document.getElementById('habitList');
+  if (!state.habits.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">🌱</div>הוסף הרגל ראשון!</div>';
+    return;
+  }
+  const today = new Date().getDay();
+  list.innerHTML = state.habits.map((h,hi) => `
+    <div class="habit-row">
+      <div class="habit-name">${h.name}</div>
+      <div class="habit-days">
+        ${DAY_NAMES.map((d,di) => `
+          <div class="day-dot${h.days[di]?' done':''}" onclick="toggleHabitDay(${hi},${di})" title="${d}' ">${d}</div>
+        `).join('')}
+      </div>
+      <button class="habit-del" onclick="deleteHabit(${hi})">🗑</button>
+    </div>
+  `).join('');
+}
+
+function toggleHabitDay(hi,di) {
+  state.habits[hi].days[di] = !state.habits[hi].days[di];
+  save();
+  renderHabits();
+  updateStats();
+  updateHomeHabits();
+}
+
+function deleteHabit(hi) {
+  state.habits.splice(hi,1);
+  save();
+  renderHabits();
+}
+
+function updateHomeHabits() {
+  const el = document.getElementById('home-habits');
+  if (!el) return;
+  if (!state.habits.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">🌱</div>לך להרגלים ↑ והוסף</div>'; return; }
+  const today = new Date().getDay();
+  el.innerHTML = state.habits.map((h,hi) => `
+    <div class="habit-row">
+      <div class="habit-name">${h.name}</div>
+      <div class="day-dot${h.days[today]?' done':''}" onclick="toggleHabitDay(${hi},${today})" style="font-size:1rem">
+        ${h.days[today]?'✓':'○'}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== GOALS =====
+function addGoal() {
+  const name = document.getElementById('goalInput').value.trim();
+  const target = parseFloat(document.getElementById('goalTarget').value) || 100;
+  const current = parseFloat(document.getElementById('goalCurrent').value) || 0;
+  if (!name) return;
+  state.goals.push({ id: Date.now(), name, target, current });
+  save();
+  document.getElementById('goalInput').value = '';
+  document.getElementById('goalTarget').value = '';
+  document.getElementById('goalCurrent').value = '';
+  renderGoals();
+  showToast('יעד נוסף! 🎯');
+}
+
+function renderGoals() {
+  const list = document.getElementById('goalList');
+  if (!state.goals.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">🎯</div>הגדר יעד ראשון!</div>';
+    return;
+  }
+  list.innerHTML = state.goals.map((g,gi) => {
+    const pct = Math.min(100, Math.round(g.current/g.target*100));
+    return `
+      <div class="card">
+        <div class="goal-item" style="margin:0;padding:0;background:none">
+          <div class="goal-header">
+            <div class="goal-title">${g.name}</div>
+            <div class="goal-pct">${pct}%</div>
+          </div>
+          <div class="goal-progress"><div class="goal-fill" style="width:${pct}%"></div></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+            <span style="font-size:0.8rem;color:var(--muted)">${g.current} / ${g.target}</span>
+            <input type="number" style="width:80px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;padding:6px 8px;color:var(--text);font-family:'Heebo',sans-serif;font-size:0.8rem;outline:none" placeholder="עדכן" onchange="updateGoal(${gi},this.value)">
+            <button class="task-del" onclick="deleteGoal(${gi})">🗑</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateGoal(gi,val) {
+  state.goals[gi].current = parseFloat(val) || 0;
+  save();
+  renderGoals();
+}
+function deleteGoal(gi) { state.goals.splice(gi,1); save(); renderGoals(); }
+
+// ===== ALARMS =====
+function openAlarmModal() { document.getElementById('alarmModal').classList.add('open'); }
+function closeAlarmModal() { document.getElementById('alarmModal').classList.remove('open'); }
+
+function setAlarm() {
+  const time = document.getElementById('alarmTime').value;
+  const label = document.getElementById('alarmLabel').value || 'זמן לבדוק את האפליקציה! 📋';
+  const checkboxes = document.querySelectorAll('#alarmModal input[type=checkbox]');
+  const days = [...checkboxes].filter(c=>c.checked).map(c=>parseInt(c.value));
+  if (!time) return;
+  state.alarms.push({ id: Date.now(), time, label, days });
+  save();
+  closeAlarmModal();
+  renderAlarms();
+  showToast('שעון מעורר הוגדר! ⏰');
+  scheduleAlarmChecks();
+}
+
+function renderAlarms() {
+  const list = document.getElementById('alarmList');
+  if (!state.alarms.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">⏰</div>לחץ "שעון מעורר" למעלה כדי להוסיף</div>';
+    return;
+  }
+  list.innerHTML = state.alarms.map((a,ai) => {
+    const dayNames = ['א','ב','ג','ד','ה','ו','ש'];
+    const daysStr = a.days && a.days.length ? a.days.map(d=>dayNames[d]).join(', ') : 'כל יום';
+    return `
+      <div class="alarm-item">
+        <div>⏰</div>
+        <div>
+          <div class="alarm-time">${a.time}</div>
+          <div class="alarm-label">${a.label} • ${daysStr}</div>
+        </div>
+        <button class="alarm-del" onclick="deleteAlarm(${ai})">🗑</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteAlarm(ai) { state.alarms.splice(ai,1); save(); renderAlarms(); }
+
+function requestNotificationPermission() {
+  if (!('Notification' in window)) {
+    showToast('הדפדפן לא תומך בהתראות', true);
+    return;
+  }
+  Notification.requestPermission().then(p => {
+    if (p === 'granted') {
+      showToast('התראות הופעלו! ✅');
+      new Notification('היומן שלי 📋', { body: 'ההתראות עובדות! כל שעון מעורר יופיע ככה.' });
+    } else {
+      showToast('לא אושר - אנא אפשר בהגדרות הדפדפן');
+    }
+  });
+}
+
+let lastAlarmFired = {};
+function scheduleAlarmChecks() {
+  const now = new Date();
+  const currentTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const currentDay = now.getDay();
+  state.alarms.forEach(a => {
+    const key = `${a.id}-${currentTime}`;
+    if (a.time === currentTime && (!a.days || a.days.includes(currentDay)) && !lastAlarmFired[key]) {
+      lastAlarmFired[key] = true;
+      fireAlarm(a);
+    }
+  });
+}
+
+function fireAlarm(a) {
+  if (Notification.permission === 'granted') {
+    new Notification('📋 היומן שלי', { body: a.label, icon: '' });
+  }
+  showToast('⏰ ' + a.label, false, 5000);
+}
+
+// ===== TOAST =====
+function showToast(msg, err=false, dur=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = err ? 'var(--accent1)' : 'var(--accent5)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+</script>
+</body>
+</html>
